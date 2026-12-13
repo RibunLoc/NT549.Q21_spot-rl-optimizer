@@ -85,3 +85,6 @@ Thumbs.db
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 .claude
+
+# Kaggle secrets dataset (never commit)
+spot-rl-secrets.json

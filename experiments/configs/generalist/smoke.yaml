@@ -1,0 +1,19 @@
+# Chạy thử pipeline Kaggle từ đầu đến cuối (~10-15 phút), KHÔNG để lấy model:
+#   secret (dataset spot-rl-secrets) → git fetch đúng commit → dvc pull → train → MLflow → tag gate_status
+# Kế thừa s5 để chạy qua cả đường code mới (obs v2, mạng poolwise, reward simple).
+# eps chưa giảm tới eps_gate nên sẽ không lưu best_eval.pth và không đăng ký model
+# → gate_status = no_model, registry Spot-RL-Agent không bị bẩn.
+# Xem log "ep 10/20/..." để ước lượng giây/episode → tính xem 6000 episode có vừa 12 giờ Kaggle không.
+extends: s5_simple_reward.yaml
+version: smoke
+
+training:
+  num_episodes: 20
+  min_episodes: 10
+  warmup_steps: 2000
+  eval_start: 10
+  eval_every: 10
+  eval_episodes: 1
+  checkpoint_every: 10
+  print_every: 2
+  log_every: 2
