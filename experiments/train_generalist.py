@@ -123,6 +123,11 @@ def train(
     checkpoint_every = int(t.get("checkpoint_every", 500))
     print_every = int(t.get("print_every", 10))
     log_every = int(t.get("log_every", 10))
+    # Ngân sách thời gian: Kaggle giết phiên ở 12 giờ (mất tag gate_status, run kẹt RUNNING).
+    # Dừng sạch trước đó để vẫn lưu final, đăng ký model, end_run.
+    max_hours = t.get("max_hours")
+    max_hours = float(max_hours) if max_hours else None
+    stop_reason = "num_episodes"
 
     mlflow = None
     run_ctx = None
@@ -280,6 +285,7 @@ def train(
             if (episode >= min_episodes and best_cost is not None
                     and agent.epsilon < eps_gate and eval_no_improve >= eval_patience):
                 print(f"Early stop ep {ep_num}. Best cost=${best_cost:.1f} SLA={best_sla:.1%} eps={agent.epsilon:.3f}")
+                stop_reason = "early_stop"
                 break
             if (ep_num >= min_episodes and best_cost is not None
                     and len(hist["sla"]) >= collapse_window
@@ -287,6 +293,13 @@ def train(
                 agent.save(f"{save_dir}/collapse_stop_ep{ep_num}.pth")
                 print(f"Collapse guard stop ep {ep_num}: train SLA{collapse_window}="
                       f"{np.mean(hist['sla'][-collapse_window:]):.1%}. Keep best_eval.pth.")
+                stop_reason = "collapse_guard"
+                break
+            if max_hours and (time.time() - start_time) / 3600 >= max_hours:
+                agent.save(f"{save_dir}/checkpoint_ep{ep_num}.pth")   # để resume nếu cần
+                print(f"Time budget {max_hours}h reached at ep {ep_num} → dừng. "
+                      f"Resume: --resume {save_dir}/checkpoint_ep{ep_num}.pth --start-episode {ep_num}")
+                stop_reason = "time_budget"
                 break
     finally:
         agent.save(f"{save_dir}/final_mixed.pth")
@@ -311,6 +324,7 @@ def train(
         except Exception as e:
             print(f"Model Registry skipped: {e}")
     if run_ctx:
+        mlflow.set_tags({"stop_reason": stop_reason, "episodes_done": str(len(hist["rewards"]))})
         mlflow.end_run()
 
     total = (time.time() - start_time) / 60
@@ -318,7 +332,7 @@ def train(
         print(f"Done. Best: cost=${best_cost:.1f} SLA={best_sla:.1%} R={best_reward:+.1f}")
     else:
         print("Done. No eval passed the SLA gate (no best_eval.pth).")
-    print(f"Total: {total:.1f}m | env_steps={global_env_steps:,} | grad_steps={global_grad_steps:,} "
+    print(f"Total: {total:.1f}m | stop={stop_reason} | episodes={len(hist['rewards'])} | env_steps={global_env_steps:,} | grad_steps={global_grad_steps:,} "
           f"| final lr={agent.current_lr():.2e}")
     return {**hist, "per_scn_cost": dict(per_scn_cost), "per_scn_sla": dict(per_scn_sla),
             "best_cost": best_cost, "best_sla": best_sla,
@@ -341,13 +355,14 @@ def main():
     p.add_argument("--eval-episodes", type=int, default=None)
     p.add_argument("--max-steps", type=int, default=None)
     p.add_argument("--warmup-steps", type=int, default=None)
+    p.add_argument("--max-hours", type=float, default=None, help="0 = không giới hạn")
     args = p.parse_args()
 
     cfg = load_config(args.config)
     t = cfg["training"]
     for key, val in [("num_episodes", args.episodes), ("eval_start", args.eval_start),
                      ("eval_every", args.eval_every), ("eval_episodes", args.eval_episodes),
-                     ("warmup_steps", args.warmup_steps)]:
+                     ("warmup_steps", args.warmup_steps), ("max_hours", args.max_hours)]:
         if val is not None:
             t[key] = val
     if args.max_steps is not None:

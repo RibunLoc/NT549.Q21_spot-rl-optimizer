@@ -81,6 +81,7 @@ training:
   collapse_window: 100
   collapse_sla_stop: 0.88
   checkpoint_every: 500
+  max_hours: 10.5           # Kaggle giết phiên ở 12h; chừa ~1.5h cho pip/dvc pull/plot/upload
   print_every: 10
   log_every: 10
 
