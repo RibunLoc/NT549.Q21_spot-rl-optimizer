@@ -10,3 +10,13 @@ env:
   sim:
     interrupt_model: per_instance
     interrupt_rate_per_day: 0.0035
+
+# Cho early stop chạy được (ở v41/s1 nó không bao giờ chạy):
+#   eps = 0.08 + 0.92·exp(-step/450k) không bao giờ < 0.08 → eps_gate 0.08 không bao giờ đạt.
+#   eps < 0.15 sau ~1.16M step (~ep 1750). Đếm "không tiến bộ" từ ep 1500, 6 lần eval
+#   (600 ep) → sớm nhất dừng ở ~ep 2100, trước khi max_hours cắt (~ep 2600).
+# s4, s5 kế thừa file này nên dùng chung.
+training:
+  eps_gate: 0.15
+  min_episodes: 1500
+  eval_patience: 6

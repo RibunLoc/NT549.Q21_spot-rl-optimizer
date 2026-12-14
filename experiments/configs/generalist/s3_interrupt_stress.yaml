@@ -8,3 +8,9 @@ env:
   sim:
     interrupt_model: per_instance
     interrupt_rate_per_day: 1.0
+
+# Early stop giống s3_interrupt_realistic.yaml (xem giải thích ở đó)
+training:
+  eps_gate: 0.15
+  min_episodes: 1500
+  eval_patience: 6
