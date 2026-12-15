@@ -1,0 +1,161 @@
+{
+  "config": "s5_eval_stress",
+  "config_path": "experiments\\configs\\generalist\\s5_eval_stress.yaml",
+  "model": "C:/Users/LOC/AppData/Local/Temp/claude/s/606615063793/scratchpad/s5_run/best_eval.pth",
+  "episodes": 30,
+  "reference": "Autoscaler-OD",
+  "scenarios": {
+    "stable": {
+      "DQN": {
+        "avg_reward": -304.33694474520564,
+        "std_reward": 54.188134873017376,
+        "avg_cost": 162.2591114118723,
+        "std_cost": 15.28741096034453,
+        "avg_sla": 0.9632059101564217,
+        "min_sla": 0.9466821211243118,
+        "avg_failed_jobs": 280.6666666666667,
+        "avg_interruptions": 27.8,
+        "hold_pct": 22.51984126984127,
+        "savings_vs_autoscaler_od_pct": 57.17468428841993
+      },
+      "Autoscaler-Spot": {
+        "avg_reward": -368.64006779229766,
+        "std_reward": 81.02696917076295,
+        "avg_cost": 160.35823445896435,
+        "std_cost": 7.926405537258405,
+        "avg_sla": 0.9459769323323617,
+        "min_sla": 0.8973236618309155,
+        "avg_failed_jobs": 414.1666666666667,
+        "avg_interruptions": 36.4,
+        "hold_pct": 52.713293650793645,
+        "savings_vs_autoscaler_od_pct": 57.676385887355174
+      },
+      "Autoscaler-OD": {
+        "avg_reward": -448.0866333333342,
+        "std_reward": 52.73178452096593,
+        "avg_cost": 378.8859666666673,
+        "std_cost": 18.926658258451813,
+        "avg_sla": 0.9825043198934241,
+        "min_sla": 0.9586043021510755,
+        "avg_failed_jobs": 135.03333333333333,
+        "avg_interruptions": 0.0,
+        "hold_pct": 49.88095238095238,
+        "savings_vs_autoscaler_od_pct": 0.0
+      }
+    },
+    "volatile": {
+      "DQN": {
+        "avg_reward": -314.16778413009865,
+        "std_reward": 57.70605856639754,
+        "avg_cost": 162.13611746343196,
+        "std_cost": 16.214890774763465,
+        "avg_sla": 0.9606126990461686,
+        "min_sla": 0.9347742184484755,
+        "avg_failed_jobs": 300.6,
+        "avg_interruptions": 29.033333333333335,
+        "hold_pct": 22.157738095238095,
+        "savings_vs_autoscaler_od_pct": 57.20714628470932
+      },
+      "Autoscaler-Spot": {
+        "avg_reward": -371.11732721361835,
+        "std_reward": 74.33367764008298,
+        "avg_cost": 158.470993880285,
+        "std_cost": 8.395531293804277,
+        "avg_sla": 0.944721670042254,
+        "min_sla": 0.9138336011867969,
+        "avg_failed_jobs": 422.8666666666667,
+        "avg_interruptions": 36.266666666666666,
+        "hold_pct": 51.160714285714285,
+        "savings_vs_autoscaler_od_pct": 58.17448841548066
+      },
+      "Autoscaler-OD": {
+        "avg_reward": -448.0866333333342,
+        "std_reward": 52.73178452096593,
+        "avg_cost": 378.8859666666673,
+        "std_cost": 18.926658258451813,
+        "avg_sla": 0.9825043198934241,
+        "min_sla": 0.9586043021510755,
+        "avg_failed_jobs": 135.03333333333333,
+        "avg_interruptions": 0.0,
+        "hold_pct": 49.88095238095238,
+        "savings_vs_autoscaler_od_pct": 0.0
+      }
+    },
+    "spike": {
+      "DQN": {
+        "avg_reward": -319.6350802792474,
+        "std_reward": 61.27449172884802,
+        "avg_cost": 164.28558027924737,
+        "std_cost": 16.399469126404842,
+        "avg_sla": 0.9597863204400916,
+        "min_sla": 0.9373358348968105,
+        "avg_failed_jobs": 307.2,
+        "avg_interruptions": 28.933333333333334,
+        "hold_pct": 21.324404761904763,
+        "savings_vs_autoscaler_od_pct": 56.639835007723846
+      },
+      "Autoscaler-Spot": {
+        "avg_reward": -397.36003736175377,
+        "std_reward": 87.09103928924546,
+        "avg_cost": 157.13670402842044,
+        "std_cost": 7.817075803690459,
+        "avg_sla": 0.9375359416348793,
+        "min_sla": 0.8708104052026013,
+        "avg_failed_jobs": 478.0,
+        "avg_interruptions": 39.8,
+        "hold_pct": 49.61309523809524,
+        "savings_vs_autoscaler_od_pct": 58.5266497434927
+      },
+      "Autoscaler-OD": {
+        "avg_reward": -448.0866333333342,
+        "std_reward": 52.73178452096593,
+        "avg_cost": 378.8859666666673,
+        "std_cost": 18.926658258451813,
+        "avg_sla": 0.9825043198934241,
+        "min_sla": 0.9586043021510755,
+        "avg_failed_jobs": 135.03333333333333,
+        "avg_interruptions": 0.0,
+        "hold_pct": 49.88095238095238,
+        "savings_vs_autoscaler_od_pct": 0.0
+      }
+    },
+    "az_divergence": {
+      "DQN": {
+        "avg_reward": -316.34882584955903,
+        "std_reward": 53.445858777740156,
+        "avg_cost": 163.1276591828923,
+        "std_cost": 17.51360541591993,
+        "avg_sla": 0.9601298940832005,
+        "min_sla": 0.9363143631436315,
+        "avg_failed_jobs": 303.06666666666666,
+        "avg_interruptions": 27.166666666666668,
+        "hold_pct": 22.688492063492063,
+        "savings_vs_autoscaler_od_pct": 56.94544703831503
+      },
+      "Autoscaler-Spot": {
+        "avg_reward": -374.72487973019196,
+        "std_reward": 79.86045636439619,
+        "avg_cost": 159.4528797301919,
+        "std_cost": 8.083319114238815,
+        "avg_sla": 0.9441068006099821,
+        "min_sla": 0.8969742435608902,
+        "avg_failed_jobs": 428.1333333333333,
+        "avg_interruptions": 36.266666666666666,
+        "hold_pct": 51.68154761904762,
+        "savings_vs_autoscaler_od_pct": 57.915337658712005
+      },
+      "Autoscaler-OD": {
+        "avg_reward": -448.0866333333342,
+        "std_reward": 52.73178452096593,
+        "avg_cost": 378.8859666666673,
+        "std_cost": 18.926658258451813,
+        "avg_sla": 0.9825043198934241,
+        "min_sla": 0.9586043021510755,
+        "avg_failed_jobs": 135.03333333333333,
+        "avg_interruptions": 0.0,
+        "hold_pct": 49.88095238095238,
+        "savings_vs_autoscaler_od_pct": 0.0
+      }
+    }
+  }
+}

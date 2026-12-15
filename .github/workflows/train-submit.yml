@@ -19,6 +19,10 @@ on:
         description: "Config train (đường dẫn trong repo)"
         required: true
         default: experiments/configs/generalist/s5_simple_reward.yaml
+      resume_from:
+        description: "Train tiếp từ checkpoint MLflow (để trống = từ đầu), vd. runs:/<run_id>/checkpoints/checkpoint_ep2000.pth"
+        required: false
+        default: ""
 
 # Không cho 2 lần submit chạy song song
 concurrency:
@@ -76,6 +80,15 @@ jobs:
             || { echo "::error::Đường dẫn config không hợp lệ: $CONFIG"; exit 1; }
           test -f "$CONFIG" || { echo "::error::Không thấy config trong commit này: $CONFIG"; exit 1; }
 
+      - name: Validate resume checkpoint
+        env:
+          RESUME_FROM: ${{ inputs.resume_from }}
+        run: |
+          # Chỉ nhận đúng dạng runs:/<32 hex>/<đường dẫn>_epN.pth (giá trị được sed vào notebook)
+          if [[ -n "$RESUME_FROM" && ! "$RESUME_FROM" =~ ^runs:/[0-9a-f]{32}/[A-Za-z0-9_./-]+_ep[0-9]+\.pth$ ]]; then
+            echo "::error::resume_from không hợp lệ: $RESUME_FROM"; exit 1
+          fi
+
       - name: Refuse if a training run is still going
         run: |
           # KHÔNG dùng `|| true`: CLI hỏng (thiếu module, sai key) phải làm workflow đỏ,
@@ -96,18 +109,22 @@ jobs:
       - name: Prepare kernel (fill username + run params)
         env:
           CONFIG: ${{ inputs.config }}
+          RESUME_FROM: ${{ inputs.resume_from }}
         run: |
           sed -i -e "s/KAGGLE_USER/${KAGGLE_USERNAME}/g" -e "s/KERNEL_SLUG/${KAGGLE_KERNEL_SLUG}/g" \
             kaggle/kernel/kernel-metadata.json
           cat kaggle/kernel/kernel-metadata.json
           cp notebooks/kaggle_train.ipynb kaggle/kernel/kaggle_train.ipynb
           sed -i -e "s|__GIT_SHA__|${GITHUB_SHA}|" -e "s|__RUN_CONFIG__|${CONFIG}|" \
+            -e "s|__RESUME_FROM__|${RESUME_FROM}|" \
             kaggle/kernel/kaggle_train.ipynb
           # Chắc chắn đã điền được, tránh train nhầm commit/config mặc định
           grep -q "GIT_SHA = '${GITHUB_SHA}'" kaggle/kernel/kaggle_train.ipynb \
             || { echo "::error::Không điền được GIT_SHA vào notebook"; exit 1; }
           grep -q "RUN_CONFIG = '${CONFIG}'" kaggle/kernel/kaggle_train.ipynb \
             || { echo "::error::Không điền được RUN_CONFIG vào notebook"; exit 1; }
+          grep -q "RESUME_FROM = '${RESUME_FROM}'" kaggle/kernel/kaggle_train.ipynb \
+            || { echo "::error::Không điền được RESUME_FROM vào notebook"; exit 1; }
 
       - name: Push kernel (start training)
         run: kaggle kernels push -p kaggle/kernel

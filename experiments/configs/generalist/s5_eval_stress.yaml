@@ -1,0 +1,9 @@
+# CHỈ DÙNG ĐỂ EVAL: chạy model s5 (obs v2, reward simple, $ thật) trong kịch bản stress
+# ~1 lần thu hồi/instance/ngày, để xem agent có giữ SLA khi spot thật sự bất ổn không.
+# Không train bằng file này (s5 được train ở interrupt thực tế 0.0035/ngày).
+extends: s5_simple_reward.yaml
+version: s5_eval_stress
+
+env:
+  sim:
+    interrupt_rate_per_day: 1.0

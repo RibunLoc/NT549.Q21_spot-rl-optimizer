@@ -85,6 +85,14 @@ def train(
     t = cfg["training"]
     version = config_name(cfg)
     device = device or ("cuda:0" if torch.cuda.is_available() else "cpu")
+    if start_episode:
+        # Resume: lệch seed theo start_episode, không thì env bốc lại đúng chuỗi
+        # scenario/workload của các episode đầu của run trước.
+        cfg["env"]["seed"] = int(cfg["env"].get("seed", 42)) + start_episode
+        if t.get("seed") is not None:
+            t["seed"] = int(t["seed"]) + start_episode
+        print(f"Resume từ ep {start_episode}: env seed={cfg['env']['seed']} train seed={t.get('seed')}")
+
     os.makedirs(save_dir, exist_ok=True)
     with open(os.path.join(save_dir, "config.yaml"), "w", encoding="utf-8") as f:
         yaml.safe_dump({k: v for k, v in cfg.items() if not k.startswith("_")}, f, sort_keys=False)
